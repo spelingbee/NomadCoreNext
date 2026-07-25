@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server'
-import { mockGuests, mockBookings } from '@/lib/fixtures'
+import { getSandboxState } from '@/lib/sandbox'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
   const q = (searchParams.get('q') || '').toLowerCase().trim()
 
-  let result = mockGuests.map((g) => {
-    const guestBookings = mockBookings.filter(
+  const state = await getSandboxState()
+
+  let result = state.guests.map((g) => {
+    const guestBookings = state.bookings.filter(
       (b) => b.guest.name.toLowerCase() === g.name.toLowerCase() || (g.phone && b.guest.phone === g.phone),
     )
     return {

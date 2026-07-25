@@ -1,26 +1,387 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+ * NomadCore design system, ported from the Nuxt app's global <style> in app.vue.
+ *
+ * Migration note: Vue SFCs used <style scoped>, which Vue implements with
+ * per-component data attributes. React has no equivalent, so scoped rules were
+ * flattened into this single global stylesheet and page-specific selectors were
+ * namespaced by hand (.today-*, .cal-*, .guests-*, .rooms-*, .settings-*) to
+ * avoid the collisions that scoping used to prevent (.page, .head, .row,
+ * .error and .hint each existed in several SFCs).
+ * ------------------------------------------------------------------------- */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+	--color-primary: #0f6b63;
+	--color-primary-pressed: #0a4e48;
+	--color-primary-soft: #e0efed;
+	--color-accent: #d96c3d;
+	--color-accent-pressed: #b85427;
+	--color-bg: #f7f6f3;
+	--color-surface: #ffffff;
+	--color-text: #1c2321;
+	--color-text-secondary: #5a6663;
+	--color-border: #dddad3;
+	--color-success: #1e7f3c;
+	--color-warning: #b45309;
+	--color-danger: #c0392b;
+
+	--st-hold: #b45309;
+	--st-hold-bg: #fcefdc;
+	--st-confirmed: #1e7f3c;
+	--st-confirmed-bg: #e3f2e7;
+	--st-checkedin: #0f6b63;
+	--st-checkedin-bg: #e0efed;
+	--st-checkedout: #5a6663;
+	--st-checkedout-bg: #edece8;
+	--st-cancelled: #c0392b;
+	--st-cancelled-bg: #fbe7e4;
+
+	--radius-card: 16px;
+	--radius-btn: 12px;
+	--radius-cell: 6px;
+	--shadow-float: 0 2px 8px rgba(0, 0, 0, 0.12);
+	--tap: 48px;
+
+	--brand: var(--color-primary);
+	--brand-soft: var(--color-primary-soft);
+	--muted: var(--color-text-secondary);
+	--danger: var(--color-danger);
+	--radius-sm: var(--radius-btn);
+	--checkedin-bg: var(--st-checkedin-bg);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+	margin: 0;
+	font-family: system-ui, Roboto, "Segoe UI", sans-serif;
+	background: var(--color-bg);
+	color: var(--color-text);
+	font-size: 16px;
+	line-height: 1.45;
+}
+
+h1 { font-size: 22px; font-weight: 700; margin: 0; }
+h2 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+.display { font-size: 28px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.muted { color: var(--color-text-secondary); font-size: 14px; }
+.num { font-variant-numeric: tabular-nums; }
+
+.app { display: flex; flex-direction: column; min-height: 100vh; }
+
+/* Topbar + sync indicator */
+.topbar {
+	position: sticky; top: 0; z-index: 20;
+	display: flex; align-items: center; justify-content: space-between; gap: 8px;
+	padding: 12px 16px;
+	padding-top: calc(12px + env(safe-area-inset-top));
+	background: var(--color-primary); color: #fff;
+}
+.topbar .logo { font-size: 17px; font-weight: 700; letter-spacing: 0.2px; }
+.sync { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: rgba(255, 255, 255, 0.9); }
+.sync.quiet { opacity: 0.65; }
+.sync svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* Status chips */
+.badge {
+	display: inline-flex; align-items: center; gap: 6px;
+	font-size: 14px; font-weight: 600;
+	padding: 3px 12px; border-radius: 999px;
+	white-space: nowrap;
+}
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.badge.st-HOLD { background: var(--st-hold-bg); color: var(--st-hold); }
+.badge.st-CONFIRMED { background: var(--st-confirmed-bg); color: var(--st-confirmed); }
+.badge.st-CHECKED_IN { background: var(--st-checkedin-bg); color: var(--st-checkedin); }
+.badge.st-CHECKED_OUT { background: var(--st-checkedout-bg); color: var(--st-checkedout); }
+.badge.st-CANCELLED { background: var(--st-cancelled-bg); color: var(--st-cancelled); }
+
+.content {
+	flex: 1; display: flex; flex-direction: column;
+	padding: 16px;
+	padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* Bottom tab bar */
+.tabbar {
+	position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+	display: grid; grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+	background: var(--color-surface); border-top: 1px solid var(--color-border);
+	padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+.tabbar .tab {
+	display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+	min-height: var(--tap);
+	text-decoration: none; color: var(--color-text-secondary);
+	font-size: 14px; padding: 6px 2px; border-radius: var(--radius-btn);
+}
+.tabbar .tab svg { width: 22px; height: 22px; }
+/* Nuxt supplied .router-link-exact-active automatically; in Next the active
+   state is computed from usePathname() and applied as .active. */
+.tabbar .tab.active {
+	color: var(--color-primary); font-weight: 700;
+	background: var(--color-primary-soft);
+}
+
+/* Buttons */
+button {
+	font: inherit; font-size: 16px;
+	min-height: var(--tap);
+	padding: 10px 16px;
+	border: 1.5px solid var(--color-primary);
+	border-radius: var(--radius-btn);
+	background: transparent;
+	color: var(--color-primary);
+	cursor: pointer;
+	transition: transform 150ms, background 150ms;
+}
+button:active { transform: scale(0.98); }
+button.primary {
+	background: var(--color-primary); border-color: var(--color-primary); color: #fff;
+	font-weight: 600;
+	min-height: 56px; width: 100%;
+}
+button.primary:active { background: var(--color-primary-pressed); }
+button.danger { border: none; background: transparent; color: var(--color-danger); }
+button:disabled { opacity: 0.6; cursor: default; }
+button.ghost { border-color: var(--color-border); color: var(--color-text); background: var(--color-surface); }
+button.ghost.icon { width: 48px; padding: 0; font-size: 18px; }
+
+/* Floating action button */
+.fab {
+	position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 25;
+	display: inline-flex; align-items: center; gap: 8px;
+	min-height: 56px; width: auto; padding: 0 20px;
+	border: none; border-radius: 999px;
+	background: var(--color-accent); color: #fff;
+	font-size: 16px; font-weight: 700;
+	box-shadow: var(--shadow-float);
+}
+.fab:active { background: var(--color-accent-pressed); transform: scale(0.98); }
+.fab svg { width: 20px; height: 20px; }
+
+/* Inputs: label always above the control */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 14px; color: var(--color-text-secondary); }
+input, select {
+	width: 100%;
+	min-height: 52px;
+	padding: 12px 14px; font-size: 16px; font-family: inherit;
+	border: 1px solid var(--color-border); border-radius: var(--radius-btn);
+	background: var(--color-surface);
+	color: var(--color-text);
+}
+input:focus-visible, select:focus-visible, button:focus-visible {
+	outline: 2px solid var(--color-primary); outline-offset: 1px;
+}
+
+.card {
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-card);
+	padding: 16px;
+}
+
+/* Bottom sheet */
+.overlay {
+	position: fixed; inset: 0; z-index: 30;
+	background: rgba(28, 35, 33, 0.45);
+	display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet {
+	width: 100%; max-width: 480px;
+	background: var(--color-surface);
+	border-radius: var(--radius-card) var(--radius-card) 0 0;
+	padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+	max-height: 88vh; overflow-y: auto;
+}
+.sheet::before {
+	content: ""; display: block;
+	width: 44px; height: 4px; border-radius: 999px;
+	background: var(--color-border);
+	margin: 4px auto 12px;
+}
+
+.empty {
+	display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+	padding: 16px;
+	background: var(--color-surface);
+	border: 1px dashed var(--color-border);
+	border-radius: var(--radius-card);
+	color: var(--color-text-secondary); font-size: 16px;
+}
+.empty p { margin: 0; }
+.empty button { width: auto; }
+
+/* --- Today (was pages/index.vue <style scoped>) --------------------------- */
+.today-page { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+.today-head { display: flex; flex-direction: column; gap: 2px; }
+.today-date { text-transform: capitalize; }
+.today-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.today-stat { display: flex; flex-direction: column; gap: 2px; padding: 12px; }
+.today-stat.hot { border-color: var(--color-accent); }
+.today-stat.hot .display { color: var(--color-accent); }
+.today-free { margin: -8px 0 0; }
+.booking { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.hot-card { border-color: var(--color-accent); }
+.booking-line1 { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.booking-name { margin: 0; }
+.booking-meta { margin: 0; }
+.booking-actions { display: flex; gap: 8px; align-items: stretch; }
+.booking-actions button.primary { flex: 1; width: auto; min-height: 48px; }
+.booking-actions button.danger { flex: 0 0 auto; }
+.call {
+	flex: 0 0 auto; width: 48px;
+	display: inline-flex; align-items: center; justify-content: center;
+	border: 1.5px solid var(--color-primary); border-radius: var(--radius-btn);
+	color: var(--color-primary);
+}
+.call svg { width: 20px; height: 20px; }
+
+/* --- Calendar (was pages/calendar.vue) ----------------------------------- */
+.cal-page { display: flex; flex-direction: column; gap: 12px; flex: 1; }
+.cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-nav-btns { display: flex; gap: 8px; }
+.cal-hint { margin: 0; }
+.cal-grid-wrap { overflow: auto; padding: 0; flex: 1; }
+.cal-grid-wrap table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.cal-grid-wrap th,
+.cal-grid-wrap td { border: 1px solid var(--color-border); padding: 2px 4px; min-width: 46px; height: 44px; text-align: center; }
+.cal-grid-wrap thead th {
+	background: var(--color-bg); color: var(--color-text-secondary);
+	font-weight: 600; font-size: 13px;
+	position: sticky; top: 0; z-index: 2;
+}
+.cal-grid-wrap thead th .dow { display: block; font-weight: 400; font-size: 12px; }
+.cal-grid-wrap thead th.today { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; }
+.cal-grid-wrap th.room {
+	text-align: left; white-space: nowrap;
+	position: sticky; left: 0; z-index: 3;
+	background: var(--color-surface);
+	padding: 4px 8px; font-size: 14px;
+}
+.cal-grid-wrap th.room .muted { display: block; font-weight: 400; font-size: 12px; }
+.cal-grid-wrap td.free { background: var(--color-surface); cursor: pointer; }
+.cal-grid-wrap td.free.today { background: var(--color-primary-soft); }
+.cal-grid-wrap td.st-HOLD {
+	background: repeating-linear-gradient(135deg, var(--st-hold-bg) 0 6px, #f3deba 6px 12px);
+	color: var(--st-hold); cursor: default;
+}
+.cal-grid-wrap td.st-CONFIRMED { background: var(--st-confirmed-bg); color: var(--st-confirmed); cursor: default; }
+.cal-grid-wrap td.st-CHECKED_IN {
+	background: var(--st-checkedin-bg); color: var(--st-checkedin);
+	box-shadow: inset 0 0 0 2px var(--st-checkedin);
+	cursor: default;
+}
+.cal-grid-wrap td.st-CHECKED_OUT { background: var(--st-checkedout-bg); color: var(--st-checkedout); cursor: default; }
+.cal-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--color-text-secondary); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 16px; height: 16px; border-radius: var(--radius-cell); border: 1px solid var(--color-border); display: inline-block; }
+.sw.free { background: var(--color-surface); }
+.sw.hold { background: repeating-linear-gradient(135deg, var(--st-hold-bg) 0 4px, #f3deba 4px 8px); }
+.sw.confirmed { background: var(--st-confirmed-bg); }
+.sw.checkedin { background: var(--st-checkedin-bg); border-color: var(--st-checkedin); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-head h2 { margin: 0; }
+.sheet-close {
+	width: 48px; min-height: 48px; padding: 0; flex-shrink: 0;
+	border: none; background: none;
+	color: var(--color-text-secondary); font-size: 20px;
+}
+.sheet form { display: flex; flex-direction: column; gap: 12px; }
+.form-row { display: flex; gap: 8px; }
+.form-row .field { flex: 1; }
+.cal-nights { margin: -4px 0 0; }
+.form-error { color: var(--color-danger); font-size: 14px; margin: 0; }
+
+/* --- Guests (was pages/guests.vue) --------------------------------------- */
+.guests-page { display: flex; flex-direction: column; gap: 12px; }
+.guests-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.guest { display: flex; flex-direction: column; gap: 8px; }
+.guest-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.guest-avatar {
+	width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+	background: var(--brand-soft); color: var(--brand);
+	display: flex; align-items: center; justify-content: center;
+	font-weight: 700; font-size: 16px;
+}
+.guest-who { display: flex; flex-direction: column; gap: 2px; }
+.guest-phone { text-decoration: none; }
+.guest summary { cursor: pointer; font-size: 14px; color: var(--muted); min-height: var(--tap); display: flex; align-items: center; }
+.guest ul { padding-left: 18px; margin: 4px 0 0; }
+.guest li { margin: 6px 0; font-size: 14px; }
+
+/* --- Rooms (was pages/rooms.vue) ----------------------------------------- */
+.rooms-page { display: flex; flex-direction: column; gap: 16px; }
+.rooms-head { display: flex; align-items: center; gap: 4px; }
+.rooms-head h1 { margin: 0; }
+.back-btn {
+	width: 48px; min-height: 48px; padding: 0; flex-shrink: 0;
+	display: flex; align-items: center; justify-content: center;
+	border: none; background: none; color: var(--color-text);
+}
+.back-btn svg { width: 24px; height: 24px; }
+.rooms-types { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rooms-type p { margin: 0; }
+.rooms-type-name { font-weight: 600; }
+.rooms-row p { margin: 0; }
+.rooms-label { font-weight: 600; }
+.rooms-list { list-style: none; margin: 0 0 4px; padding: 0; }
+.rooms-list li {
+	display: flex; align-items: center; justify-content: space-between; gap: 8px;
+	min-height: 48px; padding: 8px 0;
+	border-bottom: 1px solid var(--color-border);
+}
+.rooms-list li:last-child { border-bottom: none; }
+.add-form {
+	display: flex; flex-direction: column; gap: 12px;
+	border-top: 1px solid var(--color-border);
+	padding-top: 16px; margin-top: 8px;
+}
+
+/* --- Settings (was pages/settings.vue) ----------------------------------- */
+.settings-page { display: flex; flex-direction: column; gap: 16px; }
+.link-row {
+	display: flex; align-items: center; justify-content: space-between; gap: 8px;
+	text-decoration: none; color: var(--color-text);
+	min-height: 56px;
+}
+.link-row svg { width: 20px; height: 20px; color: var(--color-text-secondary); flex-shrink: 0; }
+.link-title { font-size: 16px; font-weight: 600; }
+.seg { display: flex; gap: 8px; }
+.seg button { flex: 1; width: auto; min-height: 48px; }
+.seg button.primary { width: auto; min-height: 48px; }
+.settings-page form { display: flex; flex-direction: column; gap: 12px; }
+.form-saved { color: var(--color-success); font-size: 14px; margin: 0; text-align: center; }
+.field-hint { color: var(--color-text-secondary); font-size: 13px; }
+.plan { display: flex; align-items: center; gap: 10px; }
+.plan p { margin: 0; }
+.settings-billing p { margin: 0; }
+.settings-plan { font-weight: 600; }
+.logout { margin-top: 8px; align-self: center; opacity: 0.85; }
+
+/* --- Login (was pages/login.vue, layout: false) --------------------------- */
+.login {
+	max-width: 380px; margin: 0 auto; padding: 16px;
+	min-height: 100vh;
+	display: flex; flex-direction: column; justify-content: center; gap: 20px;
+}
+.login-brand { text-align: center; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.logo-mark {
+	width: 56px; height: 56px; border-radius: 16px;
+	background: var(--brand); color: #fff;
+	display: flex; align-items: center; justify-content: center;
+	font-size: 28px; font-weight: 700;
+}
+.login-brand .muted { margin: 0; }
+.login form { display: flex; flex-direction: column; gap: 12px; }
+.login label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.login-hint { background: var(--checkedin-bg); padding: 8px 10px; border-radius: var(--radius-sm); font-size: 13px; margin: 0; }
+.linklike {
+	border: none; background: none;
+	color: var(--muted); font-size: 14px;
+	min-height: var(--tap);
 }

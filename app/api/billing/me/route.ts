@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
-import { mockBilling } from '@/lib/fixtures'
+import { getSandboxState } from '@/lib/sandbox'
 
 export async function GET() {
-  return NextResponse.json(mockBilling)
+  const state = await getSandboxState()
+  return NextResponse.json(state.billing)
 }

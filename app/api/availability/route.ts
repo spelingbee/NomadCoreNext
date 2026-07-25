@@ -1,11 +1,17 @@
 import { NextResponse } from 'next/server'
-import { mockRooms, mockRoomTypes, mockBookings } from '@/lib/fixtures'
+import { addDays, todayIso } from '@/lib/dates'
+import { getSandboxState } from '@/lib/sandbox'
 import { AvailabilityRow, AvailabilityCell } from '@/lib/types'
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url)
-  const fromIso = searchParams.get('from') || new Date().toISOString().slice(0, 10)
-  const toIso = searchParams.get('to') || new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10)
+  // Defaults follow the property's calendar day, not the server's UTC clock,
+  // so an unparameterised request returns the same window the calendar shows.
+  const defaultFrom = todayIso()
+  const fromIso = searchParams.get('from') || defaultFrom
+  const toIso = searchParams.get('to') || addDays(defaultFrom, 14)
+
+  const state = await getSandboxState()
 
   const fromDate = new Date(`${fromIso}T00:00:00Z`)
   const toDate = new Date(`${toIso}T00:00:00Z`)
@@ -17,10 +23,10 @@ export async function GET(request: Request) {
     dateList.push(d.toISOString().slice(0, 10))
   }
 
-  const roomRows: AvailabilityRow[] = mockRooms.map((room) => {
-    const roomType = mockRoomTypes.find((rt) => rt.id === room.roomTypeId)
+  const roomRows: AvailabilityRow[] = state.rooms.map((room) => {
+    const roomType = state.roomTypes.find((rt) => rt.id === room.roomTypeId)
     const cells: AvailabilityCell[] = dateList.map((dateStr) => {
-      const activeBooking = mockBookings.find(
+      const activeBooking = state.bookings.find(
         (b) =>
           b.room.id === room.id &&
           b.status !== 'CANCELLED' &&

@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
-import { mockRooms } from '@/lib/fixtures'
+import { getSandboxState, saveSandboxState } from '@/lib/sandbox'
 import { Room } from '@/lib/types'
 
 export async function GET() {
-  return NextResponse.json(mockRooms)
+  const state = await getSandboxState()
+  return NextResponse.json(state.rooms)
 }
 
 export async function POST(request: Request) {
@@ -14,12 +15,16 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'MISSING_FIELDS' }, { status: 400 })
   }
 
+  const state = await getSandboxState()
+
   const newRoom: Room = {
     id: `room-${Date.now()}`,
     label,
     roomTypeId,
   }
 
-  mockRooms.push(newRoom)
+  state.rooms.push(newRoom)
+  await saveSandboxState(state)
+
   return NextResponse.json(newRoom, { status: 201 })
 }

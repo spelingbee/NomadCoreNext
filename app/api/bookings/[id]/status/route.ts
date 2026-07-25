@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { mockBookings } from '@/lib/fixtures'
+import { getSandboxState, saveSandboxState } from '@/lib/sandbox'
 
 export async function PATCH(
   request: Request,
@@ -9,11 +9,15 @@ export async function PATCH(
   const body = await request.json()
   const { status } = body
 
-  const booking = mockBookings.find((b) => b.id === id)
+  const state = await getSandboxState()
+  const booking = state.bookings.find((b) => b.id === id)
+
   if (!booking) {
     return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 })
   }
 
   booking.status = status
+  await saveSandboxState(state)
+
   return NextResponse.json(booking)
 }

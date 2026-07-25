@@ -10,6 +10,13 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
+    // Pin the browser locale. Without this Chromium sends Accept-Language:
+    // en-US, next-intl detects `en` and redirects /login to /en/login, so the
+    // suite silently ran against the English UI. Pinning ru-RU matches the
+    // app's defaultLocale and keeps URLs unprefixed.
+    locale: 'ru-RU',
+    // The dashboard is date-driven, so freeze the zone too.
+    timezoneId: 'Asia/Bishkek',
   },
   projects: [
     {

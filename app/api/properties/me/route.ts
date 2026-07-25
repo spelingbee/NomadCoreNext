@@ -1,15 +1,18 @@
 import { NextResponse } from 'next/server'
-import { mockProperty } from '@/lib/fixtures'
+import { getSandboxState, saveSandboxState } from '@/lib/sandbox'
 
 export async function GET() {
-  return NextResponse.json(mockProperty)
+  const state = await getSandboxState()
+  return NextResponse.json(state.property)
 }
 
 export async function PATCH(request: Request) {
   const body = await request.json()
   const { name, region, slug } = body
 
-  if (slug && slug !== mockProperty.slug) {
+  const state = await getSandboxState()
+
+  if (slug && slug !== state.property.slug) {
     if (slug === 'taken-slug') {
       return NextResponse.json(
         { code: 'SLUG_TAKEN', message: 'This slug is already taken' },
@@ -18,9 +21,11 @@ export async function PATCH(request: Request) {
     }
   }
 
-  if (name !== undefined) mockProperty.name = name
-  if (region !== undefined) mockProperty.region = region
-  if (slug !== undefined) mockProperty.slug = slug
+  if (name !== undefined) state.property.name = name
+  if (region !== undefined) state.property.region = region
+  if (slug !== undefined) state.property.slug = slug
 
-  return NextResponse.json(mockProperty)
+  await saveSandboxState(state)
+
+  return NextResponse.json(state.property)
 }

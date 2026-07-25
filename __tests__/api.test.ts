@@ -3,6 +3,8 @@ import { GET as getBookings, POST as createBooking } from '@/app/api/bookings/ro
 import { GET as getAvailability } from '@/app/api/availability/route'
 import { GET as getGuests } from '@/app/api/guests/route'
 
+import { isoDaysFromToday } from '@/lib/dates'
+
 describe('Standalone Route Handlers API Test', () => {
   it('GET /api/bookings should return initial bookings array', async () => {
     const req = new Request('http://localhost:3000/api/bookings')
@@ -24,12 +26,15 @@ describe('Standalone Route Handlers API Test', () => {
   })
 
   it('POST /api/bookings should reject overbooking conflicts with 409', async () => {
+    const today = isoDaysFromToday(0)
+    const tomorrow = isoDaysFromToday(1)
+
     const req = new Request('http://localhost:3000/api/bookings', {
       method: 'POST',
       body: JSON.stringify({
         roomId: 'room-101',
-        checkIn: new Date().toISOString().slice(0, 10),
-        checkOut: new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+        checkIn: today,
+        checkOut: tomorrow,
         guestName: 'Conflict Test',
       }),
     })

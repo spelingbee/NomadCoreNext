@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { mockBookings, mockRooms, mockRoomTypes, mockGuests } from '@/lib/fixtures'
+import { getSandboxState, saveSandboxState } from '@/lib/sandbox'
 import { Booking } from '@/lib/types'
 
 export async function GET(request: Request) {
@@ -7,10 +7,13 @@ export async function GET(request: Request) {
   const from = searchParams.get('from')
   const to = searchParams.get('to')
 
-  let filtered = [...mockBookings]
+  const state = await getSandboxState()
+  let filtered = [...state.bookings]
+
   if (from && to) {
     filtered = filtered.filter((b) => b.checkIn <= to && b.checkOut >= from)
   }
+
   return NextResponse.json(filtered)
 }
 
@@ -22,8 +25,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'MISSING_FIELDS' }, { status: 400 })
   }
 
+  const state = await getSandboxState()
+
   // Check overbooking conflict
-  const conflict = mockBookings.some(
+  const conflict = state.bookings.some(
     (b) =>
       b.room.id === roomId &&
       b.status !== 'CANCELLED' &&
@@ -38,8 +43,8 @@ export async function POST(request: Request) {
     )
   }
 
-  const room = mockRooms.find((r) => r.id === roomId)
-  const roomType = mockRoomTypes.find((rt) => rt.id === room?.roomTypeId)
+  const room = state.rooms.find((r) => r.id === roomId)
+  const roomType = state.roomTypes.find((rt) => rt.id === room?.roomTypeId)
 
   const newBooking: Booking = {
     id: `b-${Date.now()}`,
@@ -56,16 +61,18 @@ export async function POST(request: Request) {
     },
   }
 
-  mockBookings.push(newBooking)
+  state.bookings.push(newBooking)
 
   // Update or add guest
-  let guest = mockGuests.find(
+  let guest = state.guests.find(
     (g) => g.name.toLowerCase() === guestName.toLowerCase() || (guestPhone && g.phone === guestPhone),
   )
   if (!guest) {
     guest = { id: `g-${Date.now()}`, name: guestName, phone: guestPhone }
-    mockGuests.push(guest)
+    state.guests.push(guest)
   }
+
+  await saveSandboxState(state)
 
   return NextResponse.json(newBooking, { status: 201 })
 }

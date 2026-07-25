@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server'
-import { mockRoomTypes } from '@/lib/fixtures'
+import { getSandboxState, saveSandboxState } from '@/lib/sandbox'
 import { RoomType } from '@/lib/types'
 
 export async function GET() {
-  return NextResponse.json(mockRoomTypes)
+  const state = await getSandboxState()
+  return NextResponse.json(state.roomTypes)
 }
 
 export async function POST(request: Request) {
@@ -14,6 +15,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'NAME_REQUIRED' }, { status: 400 })
   }
 
+  const state = await getSandboxState()
+
   const newType: RoomType = {
     id: `rt-${Date.now()}`,
     name,
@@ -21,6 +24,8 @@ export async function POST(request: Request) {
     basePrice: String(basePrice || '2000'),
   }
 
-  mockRoomTypes.push(newType)
+  state.roomTypes.push(newType)
+  await saveSandboxState(state)
+
   return NextResponse.json(newType, { status: 201 })
 }

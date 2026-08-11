@@ -6,8 +6,8 @@ A booking ledger for guest houses in Kyrgyzstan — 14-day availability grid,
 bookings, guests, rooms, phone-OTP login, ru/ky/en — ported from a production
 Nuxt 4 app to the Next.js 16 App Router.
 
-<!-- Deploy step: replace LIVE_DEMO_URL below with the URL printed by `vercel --prod`. -->
-**Live demo: LIVE_DEMO_URL**
+**Live demo: <https://nomadcore-next.vercel.app>** — sign in with any phone
+number, the OTP is `1234`.
 
 ![14-day calendar grid](docs/screenshots/calendar.png)
 

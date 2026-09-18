@@ -3,8 +3,8 @@
 [![CI](https://github.com/spelingbee/NomadCoreNext/actions/workflows/ci.yml/badge.svg)](https://github.com/spelingbee/NomadCoreNext/actions/workflows/ci.yml)
 
 A booking ledger for guest houses in Kyrgyzstan — 14-day availability grid,
-bookings, guests, rooms, phone-OTP login, ru/ky/en — ported from a production
-Nuxt 4 app to the Next.js 16 App Router.
+bookings, guests, rooms, phone-OTP login, ru/ky/en — a React and Next.js
+migration study based on the Nuxt 4 NomadCore application.
 
 **Live demo: <https://nomadcore-next.vercel.app>** — sign in with any phone
 number, the OTP is `1234`.
